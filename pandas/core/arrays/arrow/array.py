@@ -4609,7 +4609,13 @@ class ArrowExtensionArray(
         if n in {-1, 0}:
             n = None
         if pat is None:
-            split_func = pc.utf8_split_whitespace
+            max_splits = -1 if n is None else n
+            result = self._apply_elementwise(
+                lambda val: val.split(None, max_splits)
+            )
+            return self._from_pyarrow_array(
+                pa.chunked_array(result, type=pa.list_(pa.string()))
+            )
         elif regex is True:
             split_func = functools.partial(pc.split_pattern_regex, pattern=pat)
         elif regex is False:
@@ -4628,8 +4634,12 @@ class ArrowExtensionArray(
         if n in {-1, 0}:
             n = None
         if pat is None:
+            max_splits = -1 if n is None else n
+            result = self._apply_elementwise(
+                lambda val: val.rsplit(None, max_splits)
+            )
             return self._from_pyarrow_array(
-                pc.utf8_split_whitespace(self._pa_array, max_splits=n, reverse=True)
+                pa.chunked_array(result, type=pa.list_(pa.string()))
             )
         return self._from_pyarrow_array(
             pc.split_pattern(self._pa_array, pat, max_splits=n, reverse=True)
